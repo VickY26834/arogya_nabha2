@@ -41,6 +41,7 @@ import {
   LogOut,
   Plus,
   Send,
+  Calendar,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -50,10 +51,13 @@ import {
   ConsultationRequest,
   Prescription,
   mockMedicines,
+  mockDHPReports,
+  DHPReport as DHPReportType,
   STORAGE_KEYS,
   saveToStorage,
   getFromStorage,
 } from "@/data/mockData";
+import DHPReport from "@/components/DHPReport";
 
 const DoctorDashboard = () => {
   const { currentUser, isLoading, logout } = useAuth();
@@ -72,6 +76,9 @@ const DoctorDashboard = () => {
     advice: "",
   });
   const [isConsulting, setIsConsulting] = useState(false);
+  const [patientDhpReport, setPatientDhpReport] =
+    useState<DHPReportType | null>(null);
+  const [showDhpReport, setShowDhpReport] = useState(false);
 
   useEffect(() => {
     if (isLoading) return;
@@ -92,6 +99,14 @@ const DoctorDashboard = () => {
     setConsultationRequests(doctorRequests);
   };
 
+  const loadPatientDhpReport = (patientAbhaId: string) => {
+    // Load the single DHP report for the patient
+    const patientReport = mockDHPReports.find(
+      (report) => report.patientAbhaId === patientAbhaId
+    );
+    setPatientDhpReport(patientReport || null);
+  };
+
   const handleAcceptRequest = (request: ConsultationRequest) => {
     const updatedRequest = {
       ...request,
@@ -109,6 +124,10 @@ const DoctorDashboard = () => {
 
     setActiveConsultation(updatedRequest);
     setIsConsulting(true);
+
+    // Load patient's DHP report automatically
+    loadPatientDhpReport(request.patientAbhaId);
+
     loadConsultationRequests();
 
     toast({
@@ -312,6 +331,142 @@ const DoctorDashboard = () => {
                   </div>
                 )}
               </div>
+
+              {/* Patient DHP Report Section */}
+              {patientDhpReport && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <h3 className="text-lg font-semibold flex items-center space-x-2">
+                        <Stethoscope className="h-5 w-5 text-primary" />
+                        <span>Patient's DHP Report</span>
+                      </h3>
+                      <div className="flex items-center space-x-2">
+                        <Calendar className="h-4 w-4 text-primary" />
+                        <span className="text-sm font-medium text-primary bg-primary/10 px-2 py-1 rounded">
+                          {new Date(
+                            patientDhpReport.checkupDate
+                          ).toLocaleDateString("en-IN", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Badge
+                        className={`${
+                          patientDhpReport.overallHealthStatus ===
+                            "excellent" ||
+                          patientDhpReport.overallHealthStatus === "good"
+                            ? "bg-green-100 text-green-800"
+                            : patientDhpReport.overallHealthStatus === "fair"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-red-100 text-red-800"
+                        }`}
+                      >
+                        {patientDhpReport.overallHealthStatus
+                          .charAt(0)
+                          .toUpperCase() +
+                          patientDhpReport.overallHealthStatus.slice(1)}
+                      </Badge>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowDhpReport(true)}
+                      >
+                        <FileText className="h-4 w-4 mr-2" />
+                        View Full Report
+                      </Button>
+                    </div>
+                  </div>
+
+                  <Card className="p-4">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                      <div>
+                        <p className="text-muted-foreground">Temperature</p>
+                        <p className="font-semibold">
+                          {patientDhpReport.vitals.bodyTemperature.value}°F
+                        </p>
+                        <Badge
+                          className={`${
+                            patientDhpReport.vitals.bodyTemperature.status ===
+                            "normal"
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          } text-xs`}
+                        >
+                          {patientDhpReport.vitals.bodyTemperature.status}
+                        </Badge>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Blood Pressure</p>
+                        <p className="font-semibold">
+                          {patientDhpReport.vitals.bloodPressure.systolic}/
+                          {patientDhpReport.vitals.bloodPressure.diastolic} mmHg
+                        </p>
+                        <Badge
+                          className={`${
+                            patientDhpReport.vitals.bloodPressure.status ===
+                            "normal"
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          } text-xs`}
+                        >
+                          {patientDhpReport.vitals.bloodPressure.status}
+                        </Badge>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Oxygen Level</p>
+                        <p className="font-semibold">
+                          {patientDhpReport.vitals.oxygenLevel.value}%
+                        </p>
+                        <Badge
+                          className={`${
+                            patientDhpReport.vitals.oxygenLevel.status ===
+                            "normal"
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          } text-xs`}
+                        >
+                          {patientDhpReport.vitals.oxygenLevel.status}
+                        </Badge>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Pulse Rate</p>
+                        <p className="font-semibold">
+                          {patientDhpReport.vitals.pulseRate.value} bpm
+                        </p>
+                        <Badge
+                          className={`${
+                            patientDhpReport.vitals.pulseRate.status ===
+                            "normal"
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          } text-xs`}
+                        >
+                          {patientDhpReport.vitals.pulseRate.status}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="mt-4 text-xs text-muted-foreground">
+                      <p>Facility: {patientDhpReport.facilityName}</p>
+                    </div>
+                  </Card>
+                </div>
+              )}
+
+              {!patientDhpReport && activeConsultation && (
+                <div className="p-4 border rounded-lg bg-muted/50">
+                  <div className="flex items-center space-x-2 text-muted-foreground">
+                    <Stethoscope className="h-4 w-4" />
+                    <span className="text-sm">
+                      No DHP report available for this patient
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* Prescription Form */}
               <div className="space-y-4">
@@ -649,6 +804,8 @@ const DoctorDashboard = () => {
                                 onClick={() => {
                                   setActiveConsultation(request);
                                   setIsConsulting(true);
+                                  // Load patient's DHP report automatically
+                                  loadPatientDhpReport(request.patientAbhaId);
                                 }}
                                 className="btn-medical-primary"
                               >
@@ -731,6 +888,26 @@ const DoctorDashboard = () => {
             </TabsContent>
           </Tabs>
         )}
+
+        {/* DHP Report Dialog */}
+        <Dialog open={showDhpReport} onOpenChange={setShowDhpReport}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Patient's DHP Report</DialogTitle>
+              <DialogDescription>
+                Comprehensive health checkup report for{" "}
+                {activeConsultation?.patientName}
+              </DialogDescription>
+            </DialogHeader>
+            {patientDhpReport && (
+              <DHPReport
+                report={patientDhpReport}
+                showPatientInfo={true}
+                onClose={() => setShowDhpReport(false)}
+              />
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

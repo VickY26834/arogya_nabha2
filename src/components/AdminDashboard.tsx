@@ -138,7 +138,9 @@ const AdminDashboard = () => {
       toast({
         title: t("doctor_status_updated"),
         description: `${mockDoctors[doctorIndex].name} ${t("is_now")} ${
-          mockDoctors[doctorIndex].isAvailable ? t("available") : t("busy")
+          mockDoctors[doctorIndex].isAvailable
+            ? t("available")
+            : "Not available"
         }`,
       });
 
@@ -464,7 +466,9 @@ const AdminDashboard = () => {
                               }
                               size="sm"
                             >
-                              {doctor.isAvailable ? t("available") : t("busy")}
+                              {doctor.isAvailable
+                                ? t("available")
+                                : "Not available"}
                             </Button>
                             <div className="flex space-x-2">
                               <Button variant="outline" size="sm">

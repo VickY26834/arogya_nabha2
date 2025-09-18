@@ -80,6 +80,83 @@ export interface Prescription {
   diagnosis: string;
 }
 
+export interface DHPReport {
+  id: string;
+  patientAbhaId: string;
+  patientName: string;
+  checkupDate: string;
+  facilityName: string;
+  facilityId: string;
+  vitals: {
+    bodyTemperature: {
+      value: number;
+      unit: string;
+      status: "normal" | "fever" | "hypothermia";
+    };
+    bloodPressure: {
+      systolic: number;
+      diastolic: number;
+      unit: string;
+      status: "normal" | "high" | "low" | "hypertensive";
+    };
+    oxygenLevel: {
+      value: number;
+      unit: string;
+      status: "normal" | "low" | "critical";
+    };
+    pulseRate: {
+      value: number;
+      unit: string;
+      status: "normal" | "high" | "low";
+    };
+    respiratoryRate: {
+      value: number;
+      unit: string;
+      status: "normal" | "high" | "low";
+    };
+    bloodSugar: {
+      value: number;
+      unit: string;
+      status: "normal" | "high" | "low" | "diabetic";
+    };
+    weight: {
+      value: number;
+      unit: string;
+    };
+    height: {
+      value: number;
+      unit: string;
+    };
+    bmi: {
+      value: number;
+      status: "underweight" | "normal" | "overweight" | "obese";
+    };
+  };
+  additionalTests?: {
+    ecg?: {
+      result: string;
+      status: "normal" | "abnormal";
+      notes?: string;
+    };
+    xray?: {
+      result: string;
+      status: "normal" | "abnormal";
+      notes?: string;
+    };
+    bloodTest?: {
+      hemoglobin: number;
+      wbc: number;
+      rbc: number;
+      platelets: number;
+      status: "normal" | "abnormal";
+    };
+  };
+  overallHealthStatus: "excellent" | "good" | "fair" | "poor";
+  recommendations: string[];
+  nextCheckupDate?: string;
+  doctorNotes?: string;
+}
+
 // Mock Users Data
 export const mockUsers: User[] = [
   {
@@ -155,7 +232,7 @@ export const mockDoctors: Doctor[] = [
     id: "doctor2",
     name: "Dr. Sunita Singh",
     specialization: "Cardiologist",
-    isAvailable: false,
+    isAvailable: true,
     consultationFee: 500,
     experience: 12,
     rating: 4.9,
@@ -171,6 +248,37 @@ export const mockDoctors: Doctor[] = [
     rating: 4.7,
     hospitalName:
       "Lt. Gen. Shivdev Singh Civil Hospital (Civil Hospital, Nabha)",
+  },
+  {
+    id: "doctor4",
+    name: "Dr. Priya Sharma",
+    specialization: "General Physician",
+    isAvailable: true,
+    consultationFee: 350,
+    experience: 5,
+    rating: 4.6,
+    hospitalName: "Sub‐Divisional Hospital (SDH) Nabha",
+  },
+  {
+    id: "doctor5",
+    name: "Dr. Rajesh Kumar",
+    specialization: "Cardiologist",
+    isAvailable: true,
+    consultationFee: 450,
+    experience: 10,
+    rating: 4.8,
+    hospitalName:
+      "Lt. Gen. Shivdev Singh Civil Hospital (Civil Hospital, Nabha)",
+  },
+  {
+    id: "doctor6",
+    name: "Dr. Anjali Verma",
+    specialization: "Pediatrician",
+    isAvailable: true,
+    consultationFee: 380,
+    experience: 7,
+    rating: 4.5,
+    hospitalName: "Sub‐Divisional Hospital (SDH) Nabha",
   },
 ];
 
@@ -358,10 +466,132 @@ export const mockConsultationRequests: ConsultationRequest[] = [
     patientId: "patient2",
     patientName: "Priya Sharma",
     patientAbhaId: "NABHA-2345-6789",
+    doctorId: "doctor2",
     symptoms: "Chest pain, shortness of breath",
     status: "pending",
     timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
     consultationType: "chat",
+  },
+  {
+    id: "cons3",
+    patientId: "patient3",
+    patientName: "Amit Singh",
+    patientAbhaId: "NABHA-3456-7890",
+    doctorId: "doctor1",
+    symptoms: "Cough and cold",
+    status: "accepted",
+    timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
+    consultationType: "video",
+  },
+  {
+    id: "cons4",
+    patientId: "patient4",
+    patientName: "Sneha Gupta",
+    patientAbhaId: "NABHA-4567-8901",
+    doctorId: "doctor3",
+    symptoms: "Child with fever",
+    status: "pending",
+    timestamp: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+    consultationType: "video",
+  },
+  {
+    id: "cons5",
+    patientId: "patient5",
+    patientName: "Vikram Joshi",
+    patientAbhaId: "NABHA-5678-9012",
+    doctorId: "doctor2",
+    symptoms: "Heart palpitations",
+    status: "accepted",
+    timestamp: new Date(Date.now() - 20 * 60 * 1000).toISOString(),
+    consultationType: "chat",
+  },
+  {
+    id: "cons6",
+    patientId: "patient6",
+    patientName: "Ravi Kumar",
+    patientAbhaId: "NABHA-6789-0123",
+    doctorId: "doctor4",
+    symptoms: "General checkup",
+    status: "pending",
+    timestamp: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
+    consultationType: "video",
+  },
+  {
+    id: "cons7",
+    patientId: "patient7",
+    patientName: "Meera Patel",
+    patientAbhaId: "NABHA-7890-1234",
+    doctorId: "doctor4",
+    symptoms: "Fever and body ache",
+    status: "pending",
+    timestamp: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+    consultationType: "chat",
+  },
+  {
+    id: "cons8",
+    patientId: "patient8",
+    patientName: "Arjun Singh",
+    patientAbhaId: "NABHA-8901-2345",
+    doctorId: "doctor5",
+    symptoms: "Chest discomfort",
+    status: "accepted",
+    timestamp: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
+    consultationType: "video",
+  },
+  {
+    id: "cons9",
+    patientId: "patient9",
+    patientName: "Kavya Reddy",
+    patientAbhaId: "NABHA-9012-3456",
+    doctorId: "doctor6",
+    symptoms: "Child vaccination",
+    status: "pending",
+    timestamp: new Date(Date.now() - 35 * 60 * 1000).toISOString(),
+    consultationType: "video",
+  },
+  {
+    id: "cons10",
+    patientId: "patient10",
+    patientName: "Suresh Gupta",
+    patientAbhaId: "NABHA-0123-4567",
+    doctorId: "doctor6",
+    symptoms: "Child with cough",
+    status: "accepted",
+    timestamp: new Date(Date.now() - 40 * 60 * 1000).toISOString(),
+    consultationType: "chat",
+  },
+  {
+    id: "cons11",
+    patientId: "patient11",
+    patientName: "Deepak Verma",
+    patientAbhaId: "NABHA-1234-5679",
+    doctorId: "doctor1",
+    symptoms: "Headache and nausea",
+    status: "pending",
+    timestamp: new Date(Date.now() - 8 * 60 * 1000).toISOString(),
+    consultationType: "video",
+  },
+  {
+    id: "cons12",
+    patientId: "patient12",
+    patientName: "Pooja Sharma",
+    patientAbhaId: "NABHA-2345-6780",
+    doctorId: "doctor2",
+    symptoms: "Irregular heartbeat",
+    status: "pending",
+    timestamp: new Date(Date.now() - 12 * 60 * 1000).toISOString(),
+    consultationType: "chat",
+  },
+  {
+    id: "cons13",
+    patientId: "patient13",
+    patientName: "Rohit Agarwal",
+    patientAbhaId: "NABHA-3456-7891",
+    doctorId: "doctor3",
+    symptoms: "Child with rash",
+    status: "accepted",
+    timestamp: new Date(Date.now() - 18 * 60 * 1000).toISOString(),
+    consultationType: "video",
   },
 ];
 
@@ -393,6 +623,86 @@ export const mockPrescriptions: Prescription[] = [
   },
 ];
 
+// Mock DHP Reports Data
+export const mockDHPReports: DHPReport[] = [
+  {
+    id: "dhp1",
+    patientAbhaId: "NABHA-1234-5678",
+    patientName: "Rajesh Kumar",
+    checkupDate: "2024-01-15",
+    facilityName: "Lt. Gen. Shivdev Singh Civil Hospital",
+    facilityId: "hosp1",
+    vitals: {
+      bodyTemperature: {
+        value: 98.6,
+        unit: "°F",
+        status: "normal",
+      },
+      bloodPressure: {
+        systolic: 120,
+        diastolic: 80,
+        unit: "mmHg",
+        status: "normal",
+      },
+      oxygenLevel: {
+        value: 98,
+        unit: "%",
+        status: "normal",
+      },
+      pulseRate: {
+        value: 72,
+        unit: "bpm",
+        status: "normal",
+      },
+      respiratoryRate: {
+        value: 16,
+        unit: "breaths/min",
+        status: "normal",
+      },
+      bloodSugar: {
+        value: 95,
+        unit: "mg/dL",
+        status: "normal",
+      },
+      weight: {
+        value: 70,
+        unit: "kg",
+      },
+      height: {
+        value: 170,
+        unit: "cm",
+      },
+      bmi: {
+        value: 24.2,
+        status: "normal",
+      },
+    },
+    additionalTests: {
+      ecg: {
+        result: "Normal sinus rhythm",
+        status: "normal",
+        notes: "No abnormalities detected",
+      },
+      bloodTest: {
+        hemoglobin: 14.5,
+        wbc: 7000,
+        rbc: 4.5,
+        platelets: 250000,
+        status: "normal",
+      },
+    },
+    overallHealthStatus: "good",
+    recommendations: [
+      "Maintain regular exercise routine",
+      "Continue balanced diet",
+      "Regular health checkups every 6 months",
+    ],
+    nextCheckupDate: "2024-07-10",
+    doctorNotes:
+      "Patient is in good health. All vitals are within normal range. Continue current lifestyle habits.",
+  },
+];
+
 // Storage Keys
 export const STORAGE_KEYS = {
   CURRENT_USER: "arogya_current_user",
@@ -400,6 +710,7 @@ export const STORAGE_KEYS = {
   CONSULTATION_REQUESTS: "arogya_consultation_requests",
   PRESCRIPTIONS: "arogya_prescriptions",
   PHARMACY_STOCK: "arogya_pharmacy_stock",
+  DHP_REPORTS: "arogya_dhp_reports",
 };
 
 // Utility functions for localStorage
@@ -422,5 +733,8 @@ export const initializeMockData = () => {
   }
   if (!getFromStorage(STORAGE_KEYS.PHARMACY_STOCK)) {
     saveToStorage(STORAGE_KEYS.PHARMACY_STOCK, mockPharmacyStock);
+  }
+  if (!getFromStorage(STORAGE_KEYS.DHP_REPORTS)) {
+    saveToStorage(STORAGE_KEYS.DHP_REPORTS, mockDHPReports);
   }
 };
